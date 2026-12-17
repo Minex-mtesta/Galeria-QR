@@ -6,6 +6,7 @@ import { COLOR_ESTADO, numeroObra, precioTexto } from '@/lib/formato';
 import { useIdioma } from './Idioma';
 import { Encabezado, Flecha, IconoPared, ImagenObra, Pie, enlaceWhatsApp } from './Comunes';
 import { PuntoEstado, useEnVivo } from './Estados';
+import Pincelada from './Pincelada';
 
 function useMeGusta(id) {
   const clave = `galeria-like-${id}`;
@@ -74,11 +75,15 @@ export default function Detalle({ galeria, obra }) {
 
       <div className="cabecera">
         <p className="antetitulo">{t.obraDe(numeroObra(galeria.obras, obra.id), galeria.obras.length)}</p>
-        <h1 className="titulo">{titulo}</h1>
+        <h1 className="titulo con-trazo">
+          <Pincelada forma="linea" color="var(--p1)" semilla={7} className="subrayado" />
+          <span>{titulo}</span>
+        </h1>
         <p className="meta">{[obra.anio, obra.tecnica[lang], `${obra.ancho_cm} × ${obra.alto_cm} cm`].filter(Boolean).join(' · ')}</p>
       </div>
 
-      <div className="bloque">
+      <div className="bloque con-trazo-ficha">
+        <Pincelada forma="toque" color="var(--p3)" semilla={10} opacidad={0.4} className="trazo-ficha" />
         <div className="ficha">
           <div className="fila">
             <span className="rotulo">{t.precio}</span>

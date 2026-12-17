@@ -14,7 +14,7 @@ export default async function PaginaPanel() {
       galeriaInicial={galeria}
       escaneos={escaneos}
       modoAlmacen={modoAlmacen}
-      fotosEnNube={Boolean(process.env.BLOB_READ_WRITE_TOKEN)}
+      fotosEnNube={Boolean(process.env.BLOB_STORE_ID || process.env.BLOB_READ_WRITE_TOKEN)}
     />
   );
 }

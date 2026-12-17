@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useIdioma } from './Idioma';
+import Pincelada from './Pincelada';
 
 export function ImagenObra({ obra, className = '', etiqueta, style }) {
   const { lang } = useIdioma();
@@ -48,6 +49,7 @@ export function Pie({ galeria }) {
   const { artista, exposicion } = galeria;
   return (
     <footer className="pie">
+      <Pincelada forma="barrido" color="var(--p1)" semilla={21} opacidad={0.7} className="pie-trazo" />
       <div>
         <h2>{t.contacto}</h2>
         <p>{exposicion.galeria}</p>

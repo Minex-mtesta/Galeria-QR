@@ -1,6 +1,7 @@
 import './globals.css';
 import { ProveedorIdioma } from '@/components/Idioma';
 import { leerGaleria } from '@/lib/almacen';
+import { PALETAS } from '@/lib/formato';
 
 export async function generateMetadata() {
   const { artista, exposicion } = await leerGaleria();
@@ -16,7 +17,9 @@ export const viewport = {
   themeColor: '#ffffff',
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const { exposicion } = await leerGaleria();
+  const [p1, p2, p3] = (PALETAS[exposicion.paleta] ?? PALETAS.tierra).colores;
   return (
     <html lang="es">
       <head>
@@ -29,7 +32,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <ProveedorIdioma>
-          <main className="pantalla">{children}</main>
+          <main className="pantalla" style={{ '--p1': p1, '--p2': p2, '--p3': p3 }}>{children}</main>
         </ProveedorIdioma>
       </body>
     </html>

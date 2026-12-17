@@ -25,7 +25,7 @@ En tu computador no hace falta configurar nada más. Lo que guardes en el panel 
 | `/obra/03` | **Llegada.** Es lo que abre el QR del cuadro 03. |
 | `/obra/03/detalle` | Precio, estado e historia de la obra. |
 | `/obra/03/pared` | "Ver en tu pared": la cámara con la obra encima, a escala. |
-| `/` | La exposición completa, con filtros. |
+| `/` | Página de inicio: quién es el artista, su frase y biografía, la exposición actual y todas las obras, con filtros. |
 | `/panel` | Panel del artista. **Pide contraseña.** |
 
 - **Idioma:** se guarda en el navegador y se mantiene en todas las pantallas. La primera vez se elige según el idioma del celular.
@@ -36,10 +36,11 @@ En tu computador no hace falta configurar nada más. Lo que guardes en el panel 
 En `/panel`, con la contraseña, el artista puede:
 
 - **Obras:** agregar, editar, eliminar y cambiar el orden. De cada obra edita la foto, el título, el precio, el estado, el año, las medidas, la técnica, la frase y la historia, en español y en inglés. El estado se cambia con un toque desde la lista.
-- **Exposición y artista:** nombre de la exposición, imagen de portada, galería, dirección, fechas, horario, biografía, WhatsApp, Instagram y correo.
+- **Exposición y artista:** foto, frase y biografía del artista (lo primero que se ve en la página de inicio), nombre de la exposición, imagen de portada, galería, dirección, fechas, horario, WhatsApp, Instagram y correo.
+- **Colores de las pinceladas:** en esa misma pestaña se elige la paleta de los trazos de color del sitio (Tierra, Océano, Bosque, Atardecer o Carbón). Conviene escoger la que más combine con las obras.
 - **Cifras:** cuántas veces se escaneó el QR de cada obra hoy, en los últimos 7 días y en toda la exposición.
 
-Las fotos se achican en el celular antes de subirse (máximo 2400 px), así suben rápido aunque se tomen con la cámara.
+Las fotos se achican en el celular antes de subirse (máximo 2400 px), así suben rápido aunque se tomen con la cámara. De cada obra se guarda además una versión pequeña para la lista de obras, así la página de inicio carga rápido.
 
 La sesión dura 30 días en ese celular. Para cambiar la contraseña, cámbiala en Vercel y vuelve a publicar; todas las sesiones abiertas se cierran solas.
 
@@ -48,7 +49,7 @@ La sesión dura 30 días en ese celular. Para cambiar la contraseña, cámbiala 
 1. Sube esta carpeta a un repositorio de GitHub.
 2. En [vercel.com](https://vercel.com), elige **Add New → Project**, escoge el repositorio y oprime **Deploy**.
 3. **Base de datos, obligatoria.** En el proyecto, ve a **Storage**, crea una base **Upstash (Redis)** desde el Marketplace y conéctala al proyecto. Tiene un plan gratis. Vercel agrega solo las variables que necesita.
-4. **Fotos desde el panel, opcional.** En **Storage**, crea un **Blob** y conéctalo al proyecto. También tiene un plan gratis. Si no lo conectas, mira la sección siguiente.
+4. **Fotos desde el panel, opcional.** En **Storage**, crea un **Blob** (público) y conéctalo al proyecto, luego vuelve a publicar. También tiene un plan gratis. No hace falta marcar ni copiar ningún token: el servidor sube las fotos con la conexión que Vercel crea al conectar el Blob. Si no lo conectas, mira la sección siguiente.
 5. **Contraseña.** En **Settings → Environment Variables**, agrega `PANEL_CLAVE` con una contraseña larga, de al menos 12 caracteres y difícil de adivinar. No uses la de prueba.
 6. Vuelve a publicar (**Deployments → Redeploy**) para que tome todo lo anterior.
 

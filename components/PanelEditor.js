@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { upload } from '@vercel/blob/client';
 import {
   cambiarEstado, eliminarObra, guardarGeneral, guardarObra, moverObra, salir,
 } from '@/app/panel/acciones';
-import { COLOR_ESTADO, ESTADOS, precioTexto } from '@/lib/formato';
+import { COLOR_ESTADO, ESTADOS, PALETAS, precioTexto } from '@/lib/formato';
+import Pincelada from './Pincelada';
 import { PuntoEstado } from './Estados';
 
 const NOMBRE_ESTADO = { disponible: 'Disponible', reservada: 'Reservada', vendida: 'Vendida' };
@@ -21,6 +21,7 @@ const OBRA_NUEVA = {
   precio: null,
   estado: 'disponible',
   imagen: null,
+  miniatura: null,
   frase: { es: '', en: '' },
   historia: { es: '', en: '' },
   proceso: { es: '', en: '' },
@@ -56,18 +57,29 @@ function Bilingue({ etiqueta, valor, onCambio, largo = false }) {
   );
 }
 
-// Reduce la foto en el celular antes de subirla (máx. 2400 px), así sube rápido.
-async function reducir(archivo) {
+// Reduce la foto en el celular antes de subirla, así sube rápido.
+async function reducir(archivo, lado, calidad = 0.86) {
   const imagen = await createImageBitmap(archivo);
-  const escala = Math.min(1, 2400 / Math.max(imagen.width, imagen.height));
+  const escala = Math.min(1, lado / Math.max(imagen.width, imagen.height));
   const lienzo = document.createElement('canvas');
   lienzo.width = Math.round(imagen.width * escala);
   lienzo.height = Math.round(imagen.height * escala);
   lienzo.getContext('2d').drawImage(imagen, 0, 0, lienzo.width, lienzo.height);
-  return new Promise((r) => lienzo.toBlob(r, 'image/jpeg', 0.86));
+  return new Promise((r) => lienzo.toBlob(r, 'image/jpeg', calidad));
 }
 
-function Foto({ etiqueta, valor, onCambio, puedeSubir, fotosEnNube, nombre }) {
+async function subir(foto, nombre) {
+  const datos = new FormData();
+  datos.append('archivo', new File([foto], nombre, { type: 'image/jpeg' }));
+  const r = await fetch('/api/subir', { method: 'POST', body: datos });
+  const json = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(json.error || 'No se pudo subir la foto.');
+  return json.url;
+}
+
+// Sube la foto grande (2400 px) y, si se pide, una pequeña (900 px) para las
+// miniaturas de la exposición: así la página carga rápido y gasta menos.
+function Foto({ etiqueta, valor, onCambio, puedeSubir, conMiniatura = false, nombre }) {
   const [subiendo, setSubiendo] = useState(false);
   const [error, setError] = useState('');
 
@@ -78,24 +90,11 @@ function Foto({ etiqueta, valor, onCambio, puedeSubir, fotosEnNube, nombre }) {
     setError('');
     setSubiendo(true);
     try {
-      const foto = await reducir(archivo);
-      let url;
-      if (fotosEnNube) {
-        const r = await upload(`obras/${nombre}.jpg`, foto, {
-          access: 'public',
-          handleUploadUrl: '/api/subir',
-          contentType: 'image/jpeg',
-        });
-        url = r.url;
-      } else {
-        const datos = new FormData();
-        datos.append('archivo', new File([foto], `${nombre}.jpg`, { type: 'image/jpeg' }));
-        const r = await fetch('/api/subir-local', { method: 'POST', body: datos });
-        const json = await r.json();
-        if (!r.ok) throw new Error(json.error);
-        url = json.url;
-      }
-      onCambio(url);
+      let grande = await reducir(archivo, 2400);
+      if (grande.size > 3.8 * 1024 * 1024) grande = await reducir(archivo, 2000, 0.78);
+      const url = await subir(grande, `${nombre}.jpg`);
+      const mini = conMiniatura ? await subir(await reducir(archivo, 900, 0.8), `${nombre}-mini.jpg`) : null;
+      onCambio(url, mini);
     } catch (err) {
       setError(err.message || 'No se pudo subir la foto.');
     } finally {
@@ -120,7 +119,7 @@ function Foto({ etiqueta, valor, onCambio, puedeSubir, fotosEnNube, nombre }) {
             <small>Para subir fotos desde aquí, conecta Vercel Blob (ver README).</small>
           )}
           {valor && (
-            <button type="button" className="enlace-suave" onClick={() => onCambio(null)}>Quitar foto</button>
+            <button type="button" className="enlace-suave" onClick={() => onCambio(null, null)}>Quitar foto</button>
           )}
         </div>
       </div>
@@ -129,7 +128,7 @@ function Foto({ etiqueta, valor, onCambio, puedeSubir, fotosEnNube, nombre }) {
         <input
           placeholder="/obras/03.jpg"
           value={valor && valor.startsWith('/obras/') ? valor : ''}
-          onChange={(e) => onCambio(e.target.value || null)}
+          onChange={(e) => onCambio(e.target.value || null, null)}
         />
       </label>
       {error && <p className="error-campo" role="alert">{error}</p>}
@@ -150,7 +149,14 @@ function EditorObra({ inicial, onGuardar, onEliminar, onCancelar, guardando, ...
         <h2>{nueva ? 'Nueva obra' : `Obra ${o.id}`}</h2>
       </div>
 
-      <Foto etiqueta="Foto del cuadro" valor={o.imagen} onCambio={poner('imagen')} nombre={`obra-${o.id || 'nueva'}`} {...fotos} />
+      <Foto
+        etiqueta="Foto del cuadro"
+        valor={o.imagen}
+        conMiniatura
+        onCambio={(imagen, miniatura) => setO((prev) => ({ ...prev, imagen, miniatura }))}
+        nombre={`obra-${o.id || 'nueva'}`}
+        {...fotos}
+      />
 
       <Bilingue etiqueta="Título" valor={o.titulo} onCambio={poner('titulo')} />
 
@@ -203,15 +209,36 @@ function EditorGeneral({ galeria, onGuardar, guardando, ...fotos }) {
   return (
     <form className="editor" onSubmit={(e) => { e.preventDefault(); onGuardar({ artista: a, exposicion: x }); }}>
       <h2>La exposición</h2>
-      <Foto etiqueta="Imagen de portada" valor={x.portada} onCambio={px('portada')} nombre="portada" {...fotos} />
+      <Foto etiqueta="Imagen de portada" valor={x.portada} onCambio={(url) => px('portada')(url)} nombre="portada" {...fotos} />
       <Bilingue etiqueta="Nombre de la exposición" valor={x.nombre} onCambio={px('nombre')} />
       <Campo etiqueta="Galería"><input value={x.galeria} onChange={(e) => px('galeria')(e.target.value)} /></Campo>
       <Campo etiqueta="Dirección"><input value={x.direccion} onChange={(e) => px('direccion')(e.target.value)} /></Campo>
       <Bilingue etiqueta="Fechas" valor={x.fechas} onCambio={px('fechas')} />
       <Bilingue etiqueta="Horario" valor={x.horario} onCambio={px('horario')} />
 
+      <fieldset className="paletas">
+        <legend className="rotulo-campo">Colores de las pinceladas</legend>
+        <small>Elige los que mejor acompañen las obras.</small>
+        <div className="paletas-opciones">
+          {Object.entries(PALETAS).map(([id, p]) => (
+            <label key={id} className="paleta" data-activa={x.paleta === id}>
+              <input type="radio" name="paleta" value={id} checked={x.paleta === id} onChange={() => px('paleta')(id)} />
+              <span className="paleta-muestra">
+                {p.colores.map((c, i) => (
+                  <Pincelada key={c} forma="linea" color={c} semilla={i + 2} opacidad={0.95} />
+                ))}
+              </span>
+              <span>{p.nombre}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
       <h2 style={{ marginTop: 16 }}>El artista</h2>
+      <p className="meta">Esto es lo primero que se ve en la página de inicio.</p>
       <Campo etiqueta="Nombre"><input value={a.nombre} onChange={(e) => pa('nombre')(e.target.value)} /></Campo>
+      <Foto etiqueta="Foto del artista" valor={a.foto} onCambio={(url) => pa('foto')(url)} nombre="artista" {...fotos} />
+      <Bilingue etiqueta="Frase del artista" valor={a.frase} onCambio={pa('frase')} />
       <Bilingue etiqueta="Biografía" valor={a.bio} onCambio={pa('bio')} largo />
       <Campo etiqueta="WhatsApp" ayuda="Con código de país, solo números. Ej.: 573001234567">
         <input inputMode="tel" value={a.whatsapp} onChange={(e) => pa('whatsapp')(e.target.value)} />
@@ -270,7 +297,7 @@ export default function PanelEditor({ galeriaInicial, escaneos, modoAlmacen, fot
   const [guardando, setGuardando] = useState(false);
   const [aviso, setAviso] = useState(null);
 
-  const fotos = { puedeSubir: fotosEnNube || modoAlmacen === 'local', fotosEnNube };
+  const fotos = { puedeSubir: fotosEnNube || modoAlmacen === 'local' };
 
   const ejecutar = async (accion, exito) => {
     setGuardando(true);
@@ -334,7 +361,7 @@ export default function PanelEditor({ galeriaInicial, escaneos, modoAlmacen, fot
           </button>
           {galeria.obras.map((o, i) => (
             <article key={o.id} className="fila-obra">
-              <div className="miniatura">{o.imagen ? <img src={o.imagen} alt="" /> : <span>{o.id}</span>}</div>
+              <div className="miniatura">{o.imagen ? <img src={o.miniatura || o.imagen} alt="" /> : <span>{o.id}</span>}</div>
               <div className="fila-obra-info">
                 <b>{o.titulo.es || `Obra ${o.id}`}</b>
                 <span className="meta">{precioTexto(o.precio, 'es')}</span>

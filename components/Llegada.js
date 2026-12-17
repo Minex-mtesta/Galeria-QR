@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { numeroObra } from '@/lib/formato';
 import { useIdioma } from './Idioma';
 import { Encabezado, Flecha, IconoPared, ImagenObra } from './Comunes';
+import Pincelada from './Pincelada';
 
 // Inclina el cuadro según cómo se mueve el celular (giroscopio).
 // En iPhone el navegador pide permiso, por eso aparece un botón.
@@ -63,6 +64,8 @@ export default function Llegada({ galeria, obra }) {
       <Encabezado artista={galeria.artista} />
 
       <div className="marco">
+        <Pincelada forma="toque" color="var(--p1)" semilla={5} className="trazo-cuadro arriba" />
+        <Pincelada forma="barrido" color="var(--p2)" semilla={12} className="trazo-cuadro abajo" />
         <ImagenObra
           obra={obra}
           className={`cuadro ${giro ? '' : 'respira'}`}

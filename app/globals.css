@@ -228,3 +228,58 @@ h1, h2, p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ── Pinceladas ─────────────────────────────────── */
+.pantalla { --p1: #C8643B; --p2: #D9A441; --p3: #8FA382; }
+.pincelada { display: block; pointer-events: none; }
+/* El texto va encima de las pinceladas y siempre sobre blanco o casi blanco. */
+.heroe { position: relative; padding: 40px 24px 8px; overflow: hidden; display: flex; flex-direction: column; gap: 28px; }
+.heroe-trazo { position: absolute; z-index: 0; }
+.heroe-trazo.uno { width: 135%; height: 120px; left: -18%; top: 112px; transform: rotate(-4deg); opacity: .55; }
+.heroe-trazo.dos { width: 150px; height: 100px; right: -36px; top: 14px; transform: rotate(14deg); }
+.heroe-texto { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px; }
+.heroe-texto .titulo.grande { font-size: clamp(42px, 13vw, 60px); line-height: 1.02; }
+.heroe-frase { font-size: 19px; line-height: 1.5; font-weight: 300; font-style: italic; color: #333; max-width: 32ch; }
+.heroe-foto { position: relative; z-index: 1; margin: 0 8px; }
+.heroe-foto img { position: relative; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.foto-trazo { position: absolute; width: 70%; height: 140px; right: -40px; bottom: -36px; transform: rotate(-8deg); }
+.sobre { padding: 20px 24px 0; }
+.bio { font-size: 16px; line-height: 1.8; font-weight: 300; color: #333; white-space: pre-line; }
+.enlace-suave.izquierda { align-self: flex-start; padding-left: 0; margin-top: 6px; text-decoration: underline; }
+.seccion-titulo h2 { position: relative; display: inline-block; }
+.seccion-titulo h2 span { position: relative; }
+.subrayado { position: absolute; left: -10px; bottom: -6px; width: calc(100% + 30px); height: 16px; z-index: 0; }
+.titulo.con-trazo { position: relative; }
+.titulo.con-trazo .subrayado { width: min(100%, 260px); height: 20px; bottom: -10px; left: -6px; }
+.titulo.con-trazo span { position: relative; }
+.expo-actual { padding: 24px 24px 0; display: flex; flex-direction: column; gap: 10px; }
+.expo-actual .boton { margin-top: 14px; }
+.expo-actual .portada { margin: 0 0 14px; position: relative; }
+.expo-actual .portada img { position: relative; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.portada-trazo { position: absolute; width: 90%; height: 90px; left: -30px; top: -30px; transform: rotate(-6deg); }
+.obras-barra { padding: 18px 24px 0; display: flex; flex-direction: column; gap: 12px; }
+.obras-barra .chips { padding: 0; }
+.llegada .marco { position: relative; }
+.trazo-cuadro { position: absolute; z-index: 0; }
+.trazo-cuadro.arriba { width: 150px; height: 110px; left: -30px; top: -28px; transform: rotate(-12deg); }
+.trazo-cuadro.abajo { width: 80%; height: 80px; right: -34px; bottom: -30px; transform: rotate(-5deg); }
+.llegada .cuadro { position: relative; z-index: 1; }
+.con-trazo-ficha { position: relative; }
+.trazo-ficha { position: absolute; width: 190px; height: 130px; right: -70px; top: -34px; transform: rotate(14deg); }
+.con-trazo-ficha .ficha { position: relative; }
+.conocer { position: relative; }
+.conocer-trazo { position: absolute; width: 180px; height: 120px; right: -60px; top: -40px; transform: rotate(10deg); z-index: 0; }
+.conocer > :not(.pincelada) { position: relative; z-index: 1; }
+.pie { position: relative; overflow: hidden; }
+.pie-trazo { position: absolute; width: 120%; height: 60px; left: -10%; top: -26px; transform: rotate(-2deg); }
+.pie > :not(.pincelada) { position: relative; }
+.detalle, .expo, .llegada { overflow-x: hidden; }
+/* Panel: selector de colores */
+.paletas { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.paletas-opciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.paleta { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--linea); cursor: pointer; font-size: 13px; }
+.paleta[data-activa='true'] { border-color: var(--tinta); outline: 1px solid var(--tinta); }
+.paleta input { position: absolute; opacity: 0; pointer-events: none; }
+.paleta:has(input:focus-visible) { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.paleta-muestra { display: flex; flex-direction: column; gap: 2px; }
+.paleta-muestra .pincelada { width: 100%; height: 14px; }
