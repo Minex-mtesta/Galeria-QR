@@ -1,0 +1,2 @@
+Si prefieres no subir las fotos desde el panel, ponlas aquí
+(por ejemplo 03.jpg) y en el panel, en la obra, escribe la ruta: /obras/03.jpg
